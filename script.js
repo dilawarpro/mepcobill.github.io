@@ -141,7 +141,7 @@ const translations = {
     successHeading: "Your bill is ready",
     resultRef: "Reference number",
     resultCustomer: "Customer ID",
-    resultDescription: "Your bill is ready to view and download. Click on print option to download your bill.",
+    resultDescription: "Your bill is ready to view and download. Click on print option to print or download your bill.",
     resultDescriptionNoSave: "Your bill is ready. The number could not be saved on this device, but you can still continue below.",
     view: "Open bill",
     download: "Open bill to download / print",
