@@ -11,13 +11,13 @@
   "theme_color": "#081d3b",
   "icons": [
     {
-      "src": "icons/mepco-bill-192.png",
+      "src": "icons/favicon.jpg",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/mepco-bill-512.png",
+      "src": "icons/favicon.jpg",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

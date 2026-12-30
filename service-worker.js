@@ -17,8 +17,8 @@ const APP_SHELL = [
   "/manifest.webmanifest",
   "/robots.txt",
   "/sitemap.xml",
-  "/icons/mepco-bill-192.png",
-  "/icons/mepco-bill-512.png",
+  "/icons/favicon.jpg",
+  "/icons/favicon.jpg",
   "/favicon.jpg"
 ];
 const APP_DOCUMENT_PATHS = new Set([
