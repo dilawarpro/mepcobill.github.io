@@ -563,56 +563,30 @@ a {
   margin-left: auto;
 }
 
-/* Sliding highlight for the two-option toggles */
 .language-toggle {
-  position: relative;
-  isolation: isolate;
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
+  display: inline-flex;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.65rem;
+  background: #f4f7fb;
 }
 
-.language-toggle.account-mode-toggle {
-  display: grid;
-}
-
-.language-toggle::before {
-  content: "";
-  position: absolute;
-  top: 0.2rem;
-  bottom: 0.2rem;
-  left: 0.2rem;
-  width: calc((100% - 0.55rem) / 2); /* minus padding and gap */
+.language-button {
+  padding: 0.4rem 0.6rem;
+  border: 0;
   border-radius: 0.45rem;
+  color: #64758c;
+  background: transparent;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.language-button.active {
+  color: #1b5fbd;
   background: #fff;
   box-shadow: 0 1px 4px rgb(18 42 73 / 12%);
-  transition: transform 320ms cubic-bezier(0.34, 1.2, 0.64, 1);
-}
-
-.language-toggle:has(> .language-button:nth-child(2).active)::before {
-  transform: translateX(calc(100% + 0.15rem));
-}
-
-/* Urdu (right-to-left) layout: slide the other way */
-[dir="rtl"] .language-toggle::before {
-  left: auto;
-  right: 0.2rem;
-}
-
-[dir="rtl"] .language-toggle:has(> .language-button:nth-child(2).active)::before {
-  transform: translateX(calc(-100% - 0.15rem));
-}
-
-.language-toggle .language-button {
-  position: relative;
-  z-index: 1;
-  transition: color 250ms ease;
-}
-
-/* The sliding layer now draws the active background */
-.language-toggle .language-button.active,
-.language-toggle .language-button:not(.active):hover {
-  background: transparent;
-  box-shadow: none;
 }
 
 .checker-brand {
