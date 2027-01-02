@@ -46,60 +46,135 @@
   <link href="styles.css" rel="stylesheet">
   <script src="script.js" defer></script>
   <style>
-    /* Sliding highlight for the two-option toggles */
-.language-toggle {
+   /* Squishy toggles (works without :has) */
+.language-toggle.has-slider {
   position: relative;
-  isolation: isolate;
+  display: -ms-inline-grid;
   display: inline-grid;
   grid-template-columns: 1fr 1fr;
 }
 
-.language-toggle.account-mode-toggle {
+.language-toggle.account-mode-toggle.has-slider {
   display: grid;
 }
 
-.language-toggle::before {
+.has-slider::before {
   content: "";
   position: absolute;
+  z-index: 0;
   top: 0.2rem;
   bottom: 0.2rem;
   left: 0.2rem;
-  width: calc((100% - 0.55rem) / 2); /* minus padding and gap */
+  width: calc(50% - 0.275rem);
   border-radius: 0.45rem;
   background: #fff;
-  box-shadow: 0 1px 4px rgb(18 42 73 / 12%);
-  transition: translate 480ms cubic-bezier(0.34, 1.35, 0.64, 1);
+  box-shadow: 0 1px 4px rgba(18, 42, 73, 0.16);
+  transition: left 0.48s cubic-bezier(0.34, 1.35, 0.64, 1);
 }
 
-.language-toggle:has(> .language-button:nth-child(2).active)::before {
-  translate: calc(100% + 0.15rem);
+.has-slider.is-second::before,
+[dir="rtl"] .has-slider::before {
+  left: calc(50% + 0.075rem);
 }
 
-/* Urdu (right-to-left) layout: slide the other way */
-[dir="rtl"] .language-toggle::before {
-  left: auto;
-  right: 0.2rem;
+[dir="rtl"] .has-slider.is-second::before {
+  left: 0.2rem;
 }
 
-[dir="rtl"] .language-toggle:has(> .language-button:nth-child(2).active)::before {
-  translate: calc(-100% - 0.15rem);
+.has-slider.squish-a::before { animation: squish-a 0.48s ease-in-out; }
+.has-slider.squish-b::before { animation: squish-b 0.48s ease-in-out; }
+
+@keyframes squish-a {
+  35% { transform: scale(1.14, 0.84); }
+  70% { transform: scale(0.96, 1.05); }
 }
 
-.language-toggle .language-button {
+@keyframes squish-b {
+  35% { transform: scale(1.14, 0.84); }
+  70% { transform: scale(0.96, 1.05); }
+}
+
+.has-slider .language-button {
   position: relative;
   z-index: 1;
-  transition: color 250ms ease, scale 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.25s ease, transform 0.15s ease;
 }
 
-.language-toggle .language-button:active {
-  scale: 0.94;
+.has-slider .language-button:active {
+  transform: scale(0.94);
 }
 
-/* The sliding layer now draws the active background */
-.language-toggle .language-button.active,
-.language-toggle .language-button:not(.active):hover {
+.has-slider .language-button.active,
+.has-slider .language-button:not(.active):hover {
   background: transparent;
   box-shadow: none;
+}
+
+/* Animated digits drawn over the number field */
+#billInput.digits-on {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  caret-color: #172e4e;
+}
+
+#billInput.digits-on::placeholder {
+  -webkit-text-fill-color: #9aa8bb;
+}
+
+#billInput,
+.digit-layer {
+  font-variant-numeric: tabular-nums;
+  font-kerning: none;
+}
+
+.digit-layer {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
+  color: #172e4e;
+}
+
+.digit-layer span {
+  display: inline-block;
+  transform-origin: 50% 80%;
+}
+
+/* Animated cursor */
+#billInput.digits-on {
+  caret-color: transparent;
+}
+
+.digit-caret {
+  position: absolute;
+  z-index: 6;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: #1769ed;
+  pointer-events: none;
+  opacity: 0;
+  transition: left 0.28s cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+
+.digit-caret.on {
+  opacity: 1;
+  animation: caret-blink 1.1s ease-in-out 0.5s infinite;
+}
+
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .digit-caret {
+    transition: none;
+  }
 }
   </style>
 </head>
@@ -794,52 +869,178 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
   <script>
-    /* Gentle slide and fade for the content that changes with each toggle */
-(() => {
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+/* Squishy toggles and number field */
+(function () {
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const animate = (selector, x, y) => {
-    document.querySelectorAll(selector).forEach((el) => {
-      el.animate(
-        [
-          { opacity: 0, transform: `translate(${x}px, ${y}px)` },
-          { opacity: 1, transform: 'translate(0, 0)' }
-        ],
-        { duration: 300, easing: 'ease-out' }
-      );
-    });
-  };
+  function animate(el, frames, ms) {
+    if (el && el.animate && !calm) el.animate(frames, { duration: ms, easing: 'ease-out' });
+  }
 
-  // Capture phase: runs before script.js moves the "active" class
-  document.addEventListener('click', (event) => {
-    const button = event.target.closest('.language-toggle .language-button');
-    if (!button || button.classList.contains('active') || reduceMotion.matches) return;
+  Array.prototype.forEach.call(document.querySelectorAll('.language-toggle'), function (group) {
+    var buttons = group.querySelectorAll('.language-button');
+    if (buttons.length !== 2) return;
+    var second = buttons[1].classList.contains('active');
+    var flip = false;
 
-    const isAccountToggle = Boolean(button.closest('.account-mode-toggle'));
-    const isSecond = button === button.parentElement.lastElementChild;
+    group.classList.add('has-slider');
+    group.classList.toggle('is-second', second);
 
-    // Stretch, rebound, then settle
-    button.parentElement.animate(
-      [
-        { transform: 'scale(1, 1)' },
-        { transform: 'scale(1.14, 0.84)', offset: 0.35 },
-        { transform: 'scale(0.96, 1.05)', offset: 0.7 },
-        { transform: 'scale(1, 1)' }
-      ],
-      { duration: 480, easing: 'ease-in-out', pseudoElement: '::before' }
-    );
-
-    // Wait one frame so the new text is in place
-    requestAnimationFrame(() => {
-      if (isAccountToggle) {
-        const rtl = button.closest('[dir="rtl"]') ? -1 : 1;
-        animate('#inputLabel, #bill-form .input-row, #bill-form .field-hint-row',
-          (isSecond ? 16 : -16) * rtl, 0);
-      } else {
-        animate('#checker-body, #mainTitle', 0, 8);
+    // Follow whatever script.js marks as active
+    new MutationObserver(function () {
+      var now = buttons[1].classList.contains('active');
+      if (now === second) return;
+      second = now;
+      flip = !flip;
+      group.classList.toggle('is-second', now);
+      if (!calm) {
+        group.classList.remove('squish-a', 'squish-b');
+        group.classList.add(flip ? 'squish-a' : 'squish-b');
       }
+      var isAccount = group.classList.contains('account-mode-toggle');
+      var targets = isAccount ? '#inputLabel, #bill-form .input-row' : '#toolHeading, #toolDesc';
+      Array.prototype.forEach.call(document.querySelectorAll(targets), function (el) {
+        animate(el, [
+          { opacity: 0, transform: 'translateY(8px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], 300);
+      });
+    }).observe(buttons[1], { attributes: true, attributeFilter: ['class'] });
+  });
+
+  // Each new digit drops in and squishes
+  var input = document.getElementById('billInput');
+  if (!input) return;
+
+  var layer = document.createElement('div');
+  layer.className = 'digit-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  input.parentElement.style.position = 'relative';
+  input.parentElement.appendChild(layer);
+  input.classList.add('digits-on');
+
+  // Match the input's position and text style
+  function place() {
+    var css = window.getComputedStyle(input);
+    ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing'].forEach(function (name) {
+      layer.style[name] = css[name];
     });
-  }, true);
+    layer.style.left = input.offsetLeft + input.clientLeft + 'px';
+    layer.style.top = input.offsetTop + 'px';
+    layer.style.width = input.clientWidth + 'px';
+    layer.style.height = input.offsetHeight + 'px';
+    layer.style.paddingLeft = css.paddingLeft;
+  }
+
+  function scroll() {
+    Array.prototype.forEach.call(layer.children, function (span) {
+      span.style.position = 'relative';
+      span.style.left = -input.scrollLeft + 'px';
+    });
+  }
+
+  function sync() {
+    place();
+    var value = input.value;
+    var added = 0;
+    for (var i = 0; i < value.length; i++) {
+      var span = layer.children[i];
+      if (span && span.textContent === value[i]) continue;
+      if (!span) span = layer.appendChild(document.createElement('span'));
+      span.textContent = value[i];
+      animate(span, [
+        { opacity: 0, transform: 'translateY(10px) scale(0.6, 1.4)' },
+        { opacity: 1, transform: 'translateY(0) scale(1.3, 0.72)', offset: 0.5 },
+        { opacity: 1, transform: 'translateY(-2px) scale(0.9, 1.12)', offset: 0.75 },
+        { opacity: 1, transform: 'translateY(0) scale(1, 1)' }
+      ], 380);
+      added++;
+    }
+    while (layer.children.length > value.length) layer.removeChild(layer.lastChild);
+    scroll();
+    if (added) {
+      animate(document.getElementById('reference-count'), [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.25)' },
+        { transform: 'scale(1)' }
+      ], 260);
+    }
+  }
+
+  function later() { setTimeout(sync, 0); }
+
+  input.addEventListener('input', sync);
+  input.addEventListener('scroll', scroll);
+  input.addEventListener('keyup', scroll);
+  window.addEventListener('resize', sync);
+  // script.js can change the number without typing (reset, saved bills, tabs)
+  document.addEventListener('click', later);
+  document.addEventListener('reset', later);
+  sync();
+})();
+
+/* Cursor that glides and squishes */
+(function () {
+  var input = document.getElementById('billInput');
+  var layer = input && input.parentElement.querySelector('.digit-layer');
+  if (!layer) return;
+
+  var caret = document.createElement('div');
+  caret.className = 'digit-caret';
+  caret.setAttribute('aria-hidden', 'true');
+  input.parentElement.appendChild(caret);
+
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lastX = null;
+
+  function move() {
+    var start = input.selectionStart;
+    var show = document.activeElement === input && start === input.selectionEnd;
+    caret.classList.toggle('on', show);
+    if (!show) return;
+
+    // Measure the drawn digits, so the cursor always sits beside them
+    var prev = layer.children[start - 1];
+    var x = prev
+      ? prev.offsetLeft + prev.offsetWidth
+      : parseFloat(layer.style.paddingLeft) - input.scrollLeft;
+    x = layer.offsetLeft + Math.max(0, Math.min(x, layer.clientWidth - 1));
+
+    var height = parseFloat(window.getComputedStyle(input).fontSize) * 1.35;
+    caret.style.height = height + 'px';
+    caret.style.top = layer.offsetTop + (layer.offsetHeight - height) / 2 + 'px';
+    caret.style.left = x + 'px';
+
+    if (x !== lastX) {
+      // Restart the blink so the cursor stays visible while moving
+      caret.classList.remove('on');
+      void caret.offsetWidth;
+      caret.classList.add('on');
+      if (caret.animate && !calm) {
+        caret.animate(
+          [
+            { transform: 'scale(1, 1)' },
+            { transform: 'scale(2.2, 0.65)', offset: 0.35 },
+            { transform: 'scale(0.8, 1.2)', offset: 0.7 },
+            { transform: 'scale(1, 1)' }
+          ],
+          { duration: 320, easing: 'ease-out' }
+        );
+      }
+      lastX = x;
+    }
+  }
+
+  function later() { setTimeout(move, 0); }
+
+  ['input', 'focus', 'blur', 'keydown', 'keyup', 'pointerup', 'scroll'].forEach(function (type) {
+    input.addEventListener(type, later);
+  });
+  document.addEventListener('selectionchange', later);
+  document.addEventListener('click', later);
+  document.addEventListener('reset', later);
+  window.addEventListener('resize', later);
+  later();
 })();
   </script>
 </body>
