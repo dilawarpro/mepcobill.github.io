@@ -46,7 +46,7 @@
   <link href="styles.css" rel="stylesheet">
   <script src="script.js" defer></script>
   <style>
-   /* Squishy toggles (works without :has) */
+/* Squishy toggles (works without :has) */
 .language-toggle.has-slider {
   position: relative;
   display: -ms-inline-grid;
@@ -173,6 +173,31 @@
 
 @media (prefers-reduced-motion: reduce) {
   .digit-caret {
+    transition: none;
+  }
+}
+
+/* Squishy menu button: three lines turn into a cross */
+.menu-button .menu-lines i {
+  transition: transform 0.48s cubic-bezier(0.34, 1.6, 0.64, 1),
+    opacity 0.2s ease;
+}
+
+.menu-button[aria-expanded="true"] .menu-lines i:nth-child(1) {
+  transform: translateY(calc(0.28rem + 2px)) rotate(45deg);
+}
+
+.menu-button[aria-expanded="true"] .menu-lines i:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.menu-button[aria-expanded="true"] .menu-lines i:nth-child(3) {
+  transform: translateY(calc(-0.28rem - 2px)) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-button .menu-lines i {
     transition: none;
   }
 }
@@ -1041,6 +1066,41 @@
   document.addEventListener('reset', later);
   window.addEventListener('resize', later);
   later();
+})();
+
+/* Menu button squish and menu drop-in */
+(function () {
+  var button = document.querySelector('.menu-button');
+  var menu = document.getElementById('site-menu');
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!button || !menu || !button.animate || calm) return;
+
+  button.addEventListener('click', function () {
+    button.animate(
+      [
+        { transform: 'scale(1, 1)' },
+        { transform: 'scale(1.14, 0.84)', offset: 0.35 },
+        { transform: 'scale(0.96, 1.05)', offset: 0.7 },
+        { transform: 'scale(1, 1)' }
+      ],
+      { duration: 480, easing: 'ease-in-out' }
+    );
+  });
+
+  // Bootstrap fires this as the menu starts opening
+  menu.addEventListener('show.bs.collapse', function () {
+    var inner = menu.querySelector('.menu-panel-inner');
+    Array.prototype.forEach.call(inner.children, function (column, i) {
+      column.animate(
+        [
+          { opacity: 0, transform: 'translateY(-14px) scale(0.96, 1.06)' },
+          { opacity: 1, transform: 'translateY(3px) scale(1.02, 0.97)', offset: 0.65 },
+          { opacity: 1, transform: 'translateY(0) scale(1, 1)' }
+        ],
+        { duration: 420, delay: i * 60, easing: 'ease-out', fill: 'backwards' }
+      );
+    });
+  });
 })();
   </script>
 </body>
