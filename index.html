@@ -201,6 +201,26 @@
     transition: none;
   }
 }
+
+/* Selected saved bill and matching input */
+.saved-bill-row.is-selected {
+  border-color: #1769ed;
+  background: #edf4ff;
+  box-shadow: 0 0 0 2px rgba(23, 105, 237, 0.18);
+}
+
+.saved-bill-row.is-selected .saved-bill-number::after {
+  content: "✓";
+  margin-left: 0.4rem;
+  font-weight: 800;
+}
+
+.reference-input-group.is-selected .form-control,
+.reference-input-group.is-selected .input-group-text,
+.reference-input-group.is-selected .character-count {
+  border-color: #1769ed;
+  background-color: #f1f7ff;
+}
   </style>
 </head>
 <body id="top">
@@ -1101,6 +1121,35 @@
       );
     });
   });
+})();
+
+/* Mark the saved bill whose number is in the input */
+(function () {
+  var input = document.getElementById('billInput');
+  var list = document.getElementById('savedBillList');
+  if (!input || !list) return;
+
+  function mark() {
+    var current = input.value.replace(/\D/g, '');
+    var found = false;
+    Array.prototype.forEach.call(list.querySelectorAll('.saved-bill-row'), function (row) {
+      var saved = row.querySelector('[data-saved-number]');
+      var match = !!current && !!saved && saved.textContent.replace(/\D/g, '') === current;
+      row.classList.toggle('is-selected', match);
+      var button = row.querySelector('[data-use-saved]');
+      if (button) button.setAttribute('aria-pressed', String(match));
+      if (match) found = true;
+    });
+    input.parentElement.classList.toggle('is-selected', found);
+  }
+
+  function later() { setTimeout(mark, 0); }
+
+  input.addEventListener('input', mark);
+  document.addEventListener('click', later);
+  document.addEventListener('reset', later);
+  new MutationObserver(later).observe(list, { childList: true });
+  later();
 })();
   </script>
 </body>
