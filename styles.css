@@ -969,6 +969,7 @@ a {
 
 .saved-bill-actions {
   display: flex;
+  flex-direction: column;
   grid-column: 2;
   grid-row: 1;
   flex: 0 0 auto;
