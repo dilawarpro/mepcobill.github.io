@@ -891,3 +891,39 @@ if ("serviceWorker" in navigator && isSecureAppOrigin) {
 
 updateLanguage("en");
 restoreRememberedBill();
+/* Gentle slide and fade for the content that changes with each toggle */
+(() => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const animate = (selector, x, y) => {
+    document.querySelectorAll(selector).forEach((el) => {
+      el.animate(
+        [
+          { opacity: 0, transform: `translate(${x}px, ${y}px)` },
+          { opacity: 1, transform: 'translate(0, 0)' }
+        ],
+        { duration: 300, easing: 'ease-out' }
+      );
+    });
+  };
+
+  // Capture phase: runs before script.js moves the "active" class
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.language-toggle .language-button');
+    if (!button || button.classList.contains('active') || reduceMotion.matches) return;
+
+    const isAccountToggle = Boolean(button.closest('.account-mode-toggle'));
+    const isSecond = button === button.parentElement.lastElementChild;
+
+    // Wait one frame so the new text is in place
+    requestAnimationFrame(() => {
+      if (isAccountToggle) {
+        const rtl = button.closest('[dir="rtl"]') ? -1 : 1;
+        animate('#inputLabel, #bill-form .input-row, #bill-form .field-hint-row',
+          (isSecond ? 16 : -16) * rtl, 0);
+      } else {
+        animate('#checker-body, #mainTitle', 0, 8);
+      }
+    });
+  }, true);
+})();
